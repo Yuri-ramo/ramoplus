@@ -3,102 +3,326 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ramoplus — Apuntes Universitarios</title>
+  <title>Ramoplus — Apuntes Universitarios en Chile</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #162032; }
-    header { background: #1d4ed8; color: #fff; padding: 20px; }
-    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-    .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
-    button.primario { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
-    button.secundario { background: #e2e8f0; color: #0f172a; border: none; cursor: pointer; font-weight: bold; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
-    .card, .box { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
-    .plan-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 12px; margin-top: 24px; }
-    .perfil-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 14px; border-radius: 10px; margin-top: 12px; }
-    .estado-msg { margin-top: 10px; font-size: 14px; font-weight: bold; }
+    :root {
+      --azul: #1d4ed8;
+      --azul-oscuro: #1e3a8a;
+      --azul-claro: #eff6ff;
+      --fondo: #f8fafc;
+      --texto: #0f172a;
+      --gris: #64748b;
+      --borde: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    header {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
+      color: #fff;
+      padding: 28px 16px 20px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+    .brand p { margin: 4px 0 0; color: #dbeafe; font-size: 14px; }
+    .pill-plan {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .tab-btn.activa {
+      background: #fff;
+      color: var(--azul-oscuro);
+      border-color: #fff;
+    }
+    main { padding: 26px 0 48px; }
+    .seccion { display: none; }
+    .seccion.activa { display: block; }
+    .card, .panel {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .buscador-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .grid-apuntes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .apunte-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--azul-claro);
+      color: var(--azul);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .apunte-titulo { margin: 8px 0 4px; font-size: 18px; }
+    .meta { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.5; }
+    .btn-link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--azul);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-primario {
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-secundario {
+      background: #f1f5f9;
+      color: var(--texto);
+      border: 1px solid #cbd5e1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--azul-oscuro); }
+    .perfil-card {
+      margin-top: 16px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 16px;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+    .banner-suscripcion {
+      margin-top: 28px;
+      background: var(--azul-claro);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 700px) {
+      .buscador-bar { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="container" style="margin:0 auto;">
-      <h1 style="margin:0;">Ramoplus</h1>
-      <p style="margin:6px 0 0;">Apuntes por universidad, carrera y cátedra en Chile</p>
+    <div class="wrap">
+      <div class="hero-top">
+        <div class="brand">
+          <h1>Ramoplus</h1>
+          <p>Apuntes universitarios por cátedra, carrera y universidad en Chile</p>
+        </div>
+        <div class="pill-plan">Plan Estudiante · $3.990 CLP / mes</div>
+      </div>
+
+      <nav class="tabs" aria-label="Secciones principales">
+        <button class="tab-btn activa" data-tab="explorar" onclick="cambiarTab('explorar', this)">Explorar apuntes</button>
+        <button class="tab-btn" data-tab="subir" onclick="cambiarTab('subir', this)">Subir apunte</button>
+        <button class="tab-btn" data-tab="cuenta" onclick="cambiarTab('cuenta', this)">Cuenta y referidos</button>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
-    <section class="box">
-      <h2 style="margin:0 0 12px; font-size:18px;">Registro y referidos de estudiantes</h2>
-      <form id="formRegistroUsuario">
-        <div class="form-grid">
-          <input id="nombreUsuario" type="text" placeholder="Nombre y apellido" required />
-          <input id="emailUsuario" type="email" placeholder="Correo (ej. estudiante@unab.cl)" required />
-          <select id="uniUsuario" required>
-            <option value="">Selecciona universidad</option>
-            <option value="UNAB">UNAB</option>
-            <option value="UChile">UChile</option>
-            <option value="PUC">PUC</option>
-            <option value="USACH">USACH</option>
-            <option value="UDP">UDP</option>
-          </select>
-          <input id="carreraUsuario" type="text" placeholder="Carrera (ej. Psicología)" required />
-          <input id="codigoReferidoInput" type="text" placeholder="Código de quien te invitó (opcional)" />
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="primario" type="submit">Crear cuenta y código</button>
-          <button class="secundario" type="button" onclick="consultarMiCodigo()">Ver mi código por correo</button>
-        </div>
-        <div id="estadoUsuario" class="estado-msg"></div>
-        <div id="panelPerfil" class="perfil-box" style="display:none;"></div>
-      </form>
+  <main class="wrap">
+    <!-- PESTAÑA 1: EXPLORAR APUNTES -->
+    <section id="tab-explorar" class="seccion activa">
+      <div class="panel buscador-bar">
+        <input id="buscarTexto" type="text" placeholder="Buscar por ramo, profesor o título..." onkeyup="if(event.key==='Enter') cargarApuntes()" />
+        <select id="filtroUni" onchange="cargarApuntes()">
+          <option value="">Todas las universidades</option>
+          <option value="UNAB">UNAB</option>
+          <option value="UChile">UChile</option>
+          <option value="PUC">PUC</option>
+          <option value="USACH">USACH</option>
+          <option value="UDP">UDP</option>
+        </select>
+        <button class="btn-primario" onclick="cargarApuntes()">Buscar</button>
+      </div>
+
+      <div id="listaApuntes" class="grid-apuntes">Cargando apuntes...</div>
     </section>
 
-    <section class="box">
-      <h2 style="margin:0 0 12px; font-size:18px;">Subir nuevo apunte (PDF)</h2>
-      <form id="formSubirApunte">
-        <div class="form-grid">
-          <input id="tituloApunte" type="text" placeholder="Título del apunte (ej. Resumen Solemne 1)" required />
-          <select id="uniApunte" required>
-            <option value="">Selecciona universidad</option>
-            <option value="UNAB">UNAB</option>
-            <option value="UChile">UChile</option>
-            <option value="PUC">PUC</option>
-            <option value="USACH">USACH</option>
-            <option value="UDP">UDP</option>
-          </select>
-          <input id="carreraApunte" type="text" placeholder="Carrera (ej. Psicología)" required />
-          <input id="ramoApunte" type="text" placeholder="Ramo o cátedra (ej. Psicopatología)" required />
-          <input id="profesorApunte" type="text" placeholder="Profesor/a (opcional)" />
-          <input id="archivoPdf" type="file" accept="application/pdf" required />
-        </div>
-        <button class="primario" type="submit">Publicar apunte</button>
-        <div id="estadoSubida" class="estado-msg"></div>
-      </form>
+    <!-- PESTAÑA 2: SUBIR APUNTE -->
+    <section id="tab-subir" class="seccion">
+      <div class="panel">
+        <h2 style="margin:0 0 6px; font-size:20px;">Publicar un nuevo apunte en PDF</h2>
+        <p class="meta" style="margin-bottom:18px;">Comparte resúmenes, guías o material de cátedra con estudiantes de tu carrera.</p>
+
+        <form id="formSubirApunte">
+          <div class="form-grid">
+            <div>
+              <label for="tituloApunte">Título del apunte</label>
+              <input id="tituloApunte" type="text" placeholder="Ej. Resumen Solemne 1" required />
+            </div>
+            <div>
+              <label for="uniApunte">Universidad</label>
+              <select id="uniApunte" required>
+                <option value="">Selecciona universidad</option>
+                <option value="UNAB">UNAB</option>
+                <option value="UChile">UChile</option>
+                <option value="PUC">PUC</option>
+                <option value="USACH">USACH</option>
+                <option value="UDP">UDP</option>
+              </select>
+            </div>
+            <div>
+              <label for="carreraApunte">Carrera</label>
+              <input id="carreraApunte" type="text" placeholder="Ej. Psicología" required />
+            </div>
+            <div>
+              <label for="ramoApunte">Ramo o cátedra</label>
+              <input id="ramoApunte" type="text" placeholder="Ej. Psicopatología" required />
+            </div>
+            <div>
+              <label for="profesorApunte">Profesor/a (opcional)</label>
+              <input id="profesorApunte" type="text" placeholder="Nombre del docente" />
+            </div>
+            <div>
+              <label for="archivoPdf">Archivo PDF</label>
+              <input id="archivoPdf" type="file" accept="application/pdf" required />
+            </div>
+          </div>
+          <button class="btn-primario" type="submit">Publicar apunte</button>
+          <div id="estadoSubida" class="msg"></div>
+        </form>
+      </div>
     </section>
 
-    <div class="filtros">
-      <input id="buscarTexto" type="text" placeholder="Buscar ramo, profesor o título..." />
-      <select id="filtroUni">
-        <option value="">Todas las universidades</option>
-        <option value="UNAB">UNAB</option>
-        <option value="UChile">UChile</option>
-        <option value="PUC">PUC</option>
-        <option value="USACH">USACH</option>
-        <option value="UDP">UDP</option>
-      </select>
-      <button class="primario" onclick="cargarApuntes()">Buscar</button>
-    </div>
+    <!-- PESTAÑA 3: CUENTA Y REFERIDOS -->
+    <section id="tab-cuenta" class="seccion">
+      <div class="panel">
+        <h2 style="margin:0 0 6px; font-size:20px;">Registro y código de referidos</h2>
+        <p class="meta" style="margin-bottom:18px;">Crea tu cuenta estudiantil, obtén tu código único o revisa tu saldo acumulado.</p>
 
-    <div id="listaApuntes" class="grid">Cargando apuntes...</div>
+        <form id="formRegistroUsuario">
+          <div class="form-grid">
+            <div>
+              <label for="nombreUsuario">Nombre y apellido</label>
+              <input id="nombreUsuario" type="text" placeholder="Ej. Camila Rojas" required />
+            </div>
+            <div>
+              <label for="emailUsuario">Correo electrónico</label>
+              <input id="emailUsuario" type="email" placeholder="estudiante@universidad.cl" required />
+            </div>
+            <div>
+              <label for="uniUsuario">Universidad</label>
+              <select id="uniUsuario" required>
+                <option value="">Selecciona universidad</option>
+                <option value="UNAB">UNAB</option>
+                <option value="UChile">UChile</option>
+                <option value="PUC">PUC</option>
+                <option value="USACH">USACH</option>
+                <option value="UDP">UDP</option>
+              </select>
+            </div>
+            <div>
+              <label for="carreraUsuario">Carrera</label>
+              <input id="carreraUsuario" type="text" placeholder="Ej. Psicología" required />
+            </div>
+            <div>
+              <label for="codigoReferidoInput">Código de quien te invitó (opcional)</label>
+              <input id="codigoReferidoInput" type="text" placeholder="Ej. DANA-8550" />
+            </div>
+          </div>
 
-    <div class="plan-box">
-      <strong>Plan Estudiante Ramoplus — $3.990 CLP / mes</strong>
-      <p style="margin:6px 0 12px;">Accede a descargas completas en PDF, flashcards y simulacros con IA.</p>
-      <button class="primario" onclick="alert('Aquí conectaremos tu enlace de pago de $3.990 CLP.')">Activar suscripción ($3.990/mes)</button>
+          <div class="acciones">
+            <button class="btn-primario" type="submit">Crear cuenta y código</button>
+            <button class="btn-secundario" type="button" onclick="consultarMiCodigo()">Consultar por mi correo</button>
+          </div>
+
+          <div id="estadoUsuario" class="msg"></div>
+          <div id="panelPerfil" class="perfil-card" style="display:none;"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- BANNER PLAN -->
+    <div class="banner-suscripcion">
+      <div>
+        <strong>Plan Estudiante Ramoplus — $3.990 CLP / mes</strong>
+        <p class="meta" style="margin:4px 0 0;">Acceso completo a apuntes, flashcards y simulacros de estudio.</p>
+      </div>
+      <button class="btn-primario" onclick="alert('Aquí conectaremos tu enlace de pago de $3.990 CLP.')">Activar suscripción</button>
     </div>
   </main>
 
@@ -106,6 +330,13 @@
     const SUPABASE_URL = "https://vglsknxmlmfomfydaatk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xiZIV9izEn2TQrYXG9Y3vg_1xTQphOZ";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function cambiarTab(nombreTab, boton) {
+      document.querySelectorAll(".seccion").forEach((s) => s.classList.remove("activa"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("activa"));
+      document.getElementById(`tab-${nombreTab}`).classList.add("activa");
+      if (boton) boton.classList.add("activa");
+    }
 
     function generarCodigoReferido(nombre) {
       const limpio = (nombre || "RAMO").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 4).padEnd(4, "X");
@@ -118,9 +349,9 @@
       panel.style.display = "block";
       panel.innerHTML = `
         <strong>¡Hola, ${usuario.nombre}!</strong><br/>
-        Tu código de referido es: <strong>${usuario.codigo_referido}</strong><br/>
-        Saldo acumulado por referidos: <strong>$${Number(usuario.saldo_acumulado || 0).toLocaleString("es-CL")} CLP</strong><br/>
-        Estado de suscripción: <strong>${usuario.estado_suscripcion || "Gratis"}</strong>
+        Tu código de referido: <strong>${usuario.codigo_referido}</strong><br/>
+        Saldo acumulado: <strong>$${Number(usuario.saldo_acumulado || 0).toLocaleString("es-CL")} CLP</strong><br/>
+        Suscripción: <strong>${usuario.estado_suscripcion || "Gratis"}</strong>
       `;
     }
 
@@ -150,8 +381,6 @@
             .from("usuarios")
             .update({ saldo_acumulado: Number(referente.saldo_acumulado || 0) + 500 })
             .eq("id", referente.id);
-        } else {
-          estado.textContent = "El código de referido no existe; se creará tu cuenta igual.";
         }
       }
 
@@ -184,7 +413,7 @@
       const email = document.getElementById("emailUsuario").value.trim().toLowerCase();
       const estado = document.getElementById("estadoUsuario");
       if (!email) {
-        estado.textContent = "Escribe tu correo arriba para buscar tu código de referido.";
+        estado.textContent = "Ingresa tu correo electrónico para consultar tu código.";
         return;
       }
 
@@ -196,7 +425,7 @@
         .maybeSingle();
 
       if (error || !data) {
-        estado.textContent = "No encontramos una cuenta registrada con ese correo.";
+        estado.textContent = "No encontramos una cuenta con ese correo.";
         return;
       }
 
@@ -241,20 +470,21 @@
 
       const { error: errorInsert } = await db.from("apuntes").insert([nuevoApunte]);
       if (errorInsert) {
-        estado.textContent = `PDF subido, pero falló al guardar en tabla: ${errorInsert.message}`;
+        estado.textContent = `Error al guardar apunte: ${errorInsert.message}`;
         return;
       }
 
       estado.textContent = "¡Apunte publicado correctamente!";
       e.target.reset();
       cargarApuntes();
+      cambiarTab("explorar", document.querySelector('.tab-btn[data-tab="explorar"]'));
     });
 
     async function cargarApuntes() {
       const texto = document.getElementById("buscarTexto").value.trim().toLowerCase();
       const uni = document.getElementById("filtroUni").value;
       const cont = document.getElementById("listaApuntes");
-      cont.innerHTML = "Cargando...";
+      cont.innerHTML = "<p>Cargando apuntes...</p>";
 
       let query = db.from("apuntes").select("*").order("creado_en", { ascending: false });
       if (uni) query = query.eq("universidad", uni);
@@ -278,22 +508,20 @@
       }
 
       cont.innerHTML = filtrados.map((a) => `
-        <article class="card">
-          <span class="badge">${a.universidad || "Universidad"} · ${a.ramo || "Ramo"}</span>
-          <h3 style="margin:4px 0 8px;">${a.titulo || "Apunte sin título"}</h3>
-          <p style="margin:0 0 12px; font-size:14px; color:#475569;">
-            Carrera: ${a.carrera || "-"}<br/>
-            Profesor: ${a.profesor || "No indicado"}
-          </p>
-          <a href="${a.archivo_url}" target="_blank" rel="noopener noreferrer">Ver / descargar PDF</a>
+        <article class="card apunte-card">
+          <div>
+            <span class="tag">${a.universidad || "Universidad"} · ${a.ramo || "Ramo"}</span>
+            <h3 class="apunte-titulo">${a.titulo || "Apunte sin título"}</h3>
+            <p class="meta">
+              <strong>Carrera:</strong> ${a.carrera || "-"}<br/>
+              <strong>Profesor/a:</strong> ${a.profesor || "No indicado"}
+            </p>
+          </div>
+          <a class="btn-link" href="${a.archivo_url}" target="_blank" rel="noopener noreferrer">Ver / descargar PDF</a>
         </article>
       `).join("");
     }
 
-    cargarApuntes();
-  </script>
-</body>
-</html>
     cargarApuntes();
   </script>
 </body>

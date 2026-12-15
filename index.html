@@ -9,14 +9,16 @@
     body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #162032; }
     header { background: #1d4ed8; color: #fff; padding: 20px; }
     .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-    .filtros, .form-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
     input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
     button.primario { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    button.secundario { background: #e2e8f0; color: #0f172a; border: none; cursor: pointer; font-weight: bold; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
     .card, .box { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
     .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
     .plan-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 12px; margin-top: 24px; }
+    .perfil-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 14px; border-radius: 10px; margin-top: 12px; }
     .estado-msg { margin-top: 10px; font-size: 14px; font-weight: bold; }
   </style>
 </head>
@@ -29,6 +31,32 @@
   </header>
 
   <main class="container">
+    <section class="box">
+      <h2 style="margin:0 0 12px; font-size:18px;">Registro y referidos de estudiantes</h2>
+      <form id="formRegistroUsuario">
+        <div class="form-grid">
+          <input id="nombreUsuario" type="text" placeholder="Nombre y apellido" required />
+          <input id="emailUsuario" type="email" placeholder="Correo (ej. estudiante@unab.cl)" required />
+          <select id="uniUsuario" required>
+            <option value="">Selecciona universidad</option>
+            <option value="UNAB">UNAB</option>
+            <option value="UChile">UChile</option>
+            <option value="PUC">PUC</option>
+            <option value="USACH">USACH</option>
+            <option value="UDP">UDP</option>
+          </select>
+          <input id="carreraUsuario" type="text" placeholder="Carrera (ej. Psicología)" required />
+          <input id="codigoReferidoInput" type="text" placeholder="Código de quien te invitó (opcional)" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primario" type="submit">Crear cuenta y código</button>
+          <button class="secundario" type="button" onclick="consultarMiCodigo()">Ver mi código por correo</button>
+        </div>
+        <div id="estadoUsuario" class="estado-msg"></div>
+        <div id="panelPerfil" class="perfil-box" style="display:none;"></div>
+      </form>
+    </section>
+
     <section class="box">
       <h2 style="margin:0 0 12px; font-size:18px;">Subir nuevo apunte (PDF)</h2>
       <form id="formSubirApunte">
@@ -78,6 +106,103 @@
     const SUPABASE_URL = "https://vglsknxmlmfomfydaatk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xiZIV9izEn2TQrYXG9Y3vg_1xTQphOZ";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function generarCodigoReferido(nombre) {
+      const limpio = (nombre || "RAMO").replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 4).padEnd(4, "X");
+      const azar = Math.floor(1000 + Math.random() * 9000);
+      return `${limpio}-${azar}`;
+    }
+
+    function mostrarPerfil(usuario) {
+      const panel = document.getElementById("panelPerfil");
+      panel.style.display = "block";
+      panel.innerHTML = `
+        <strong>¡Hola, ${usuario.nombre}!</strong><br/>
+        Tu código de referido es: <strong>${usuario.codigo_referido}</strong><br/>
+        Saldo acumulado por referidos: <strong>$${Number(usuario.saldo_acumulado || 0).toLocaleString("es-CL")} CLP</strong><br/>
+        Estado de suscripción: <strong>${usuario.estado_suscripcion || "Gratis"}</strong>
+      `;
+    }
+
+    document.getElementById("formRegistroUsuario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const estado = document.getElementById("estadoUsuario");
+      const nombre = document.getElementById("nombreUsuario").value.trim();
+      const email = document.getElementById("emailUsuario").value.trim().toLowerCase();
+      const universidad = document.getElementById("uniUsuario").value;
+      const carrera = document.getElementById("carreraUsuario").value.trim();
+      const referidoPorInput = document.getElementById("codigoReferidoInput").value.trim().toUpperCase();
+
+      estado.textContent = "Registrando estudiante...";
+      const nuevoCodigo = generarCodigoReferido(nombre);
+
+      let codigoValidoReferente = null;
+      if (referidoPorInput) {
+        const { data: referente } = await db
+          .from("usuarios")
+          .select("id, codigo_referido, saldo_acumulado")
+          .eq("codigo_referido", referidoPorInput)
+          .maybeSingle();
+
+        if (referente) {
+          codigoValidoReferente = referente.codigo_referido;
+          await db
+            .from("usuarios")
+            .update({ saldo_acumulado: Number(referente.saldo_acumulado || 0) + 500 })
+            .eq("id", referente.id);
+        } else {
+          estado.textContent = "El código de referido no existe; se creará tu cuenta igual.";
+        }
+      }
+
+      const { data: creado, error } = await db
+        .from("usuarios")
+        .insert([{
+          nombre,
+          email,
+          universidad,
+          carrera,
+          codigo_referido: nuevoCodigo,
+          referido_por: codigoValidoReferente,
+          saldo_acumulado: 0,
+          estado_suscripcion: "Gratis"
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        estado.textContent = `No se pudo registrar: ${error.message}`;
+        return;
+      }
+
+      estado.textContent = "¡Cuenta creada con éxito!";
+      mostrarPerfil(creado);
+      e.target.reset();
+    });
+
+    async function consultarMiCodigo() {
+      const email = document.getElementById("emailUsuario").value.trim().toLowerCase();
+      const estado = document.getElementById("estadoUsuario");
+      if (!email) {
+        estado.textContent = "Escribe tu correo arriba para buscar tu código de referido.";
+        return;
+      }
+
+      estado.textContent = "Buscando cuenta...";
+      const { data, error } = await db
+        .from("usuarios")
+        .select("*")
+        .eq("email", email)
+        .maybeSingle();
+
+      if (error || !data) {
+        estado.textContent = "No encontramos una cuenta registrada con ese correo.";
+        return;
+      }
+
+      estado.textContent = "Cuenta encontrada.";
+      mostrarPerfil(data);
+    }
 
     document.getElementById("formSubirApunte").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -165,6 +290,10 @@
       `).join("");
     }
 
+    cargarApuntes();
+  </script>
+</body>
+</html>
     cargarApuntes();
   </script>
 </body>

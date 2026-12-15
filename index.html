@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ramoplus — Apuntes Universitarios</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #162032; }
+    header { background: #1d4ed8; color: #fff; padding: 20px; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button.primario { background: #1d4ed8; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
+    .plan-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="margin:0 auto;">
+      <h1 style="margin:0;">Ramoplus</h1>
+      <p style="margin:6px 0 0;">Apuntes por universidad, carrera y cátedra en Chile</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filtros">
+      <input id="buscarTexto" type="text" placeholder="Buscar ramo, profesor o título..." />
+      <select id="filtroUni">
+        <option value="">Todas las universidades</option>
+        <option value="UNAB">UNAB</option>
+        <option value="UChile">UChile</option>
+        <option value="PUC">PUC</option>
+        <option value="USACH">USACH</option>
+        <option value="UDP">UDP</option>
+      </select>
+      <button class="primario" onclick="cargarApuntes()">Buscar</button>
+    </div>
+
+    <div id="listaApuntes" class="grid">Cargando apuntes...</div>
+
+    <div class="plan-box">
+      <strong>Plan Estudiante Ramoplus — $3.990 CLP / mes</strong>
+      <p style="margin:6px 0 12px;">Accede a descargas completas en PDF, flashcards y simulacros con IA.</p>
+      <button class="primario" onclick="alert('Aquí conectaremos tu enlace de pago de $3.990 CLP.')">Activar suscripción ($3.990/mes)</button>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://vglsknxmlmfomfydaatk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xiZIV9izEn2TQrYXG9Y3vg_1xTQphOZ";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function cargarApuntes() {
+      const texto = document.getElementById("buscarTexto").value.trim().toLowerCase();
+      const uni = document.getElementById("filtroUni").value;
+      const cont = document.getElementById("listaApuntes");
+      cont.innerHTML = "Cargando...";
+
+      let query = db.from("apuntes").select("*").order("creado_en", { ascending: false });
+      if (uni) query = query.eq("universidad", uni);
+
+      const { data, error } = await query;
+      if (error) {
+        cont.innerHTML = `<p>Error al cargar apuntes: ${error.message}</p>`;
+        return;
+      }
+
+      const filtrados = (data || []).filter((a) =>
+        !texto ||
+        (a.titulo || "").toLowerCase().includes(texto) ||
+        (a.ramo || "").toLowerCase().includes(texto) ||
+        (a.profesor || "").toLowerCase().includes(texto)
+      );
+
+      if (!filtrados.length) {
+        cont.innerHTML = "<p>Aún no hay apuntes publicados con ese filtro.</p>";
+        return;
+      }
+
+      cont.innerHTML = filtrados.map((a) => `
+        <article class="card">
+          <span class="badge">${a.universidad || "Universidad"} · ${a.ramo || "Ramo"}</span>
+          <h3 style="margin:4px 0 8px;">${a.titulo || "Apunte sin título"}</h3>
+          <p style="margin:0 0 12px; font-size:14px; color:#475569;">
+            Carrera: ${a.carrera || "-"}<br/>
+            Profesor: ${a.profesor || "No indicado"}
+          </p>
+          <button class="primario" onclick="alert('Vista previa disponible. Suscripción $3.990/mes para descarga completa.')">Ver apunte</button>
+        </article>
+      `).join("");
+    }
+
+    cargarApuntes();
+  </script>
+</body>
+</html>

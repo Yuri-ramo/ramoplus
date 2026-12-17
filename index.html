@@ -648,6 +648,17 @@
               <input id="emailUsuario" type="email" placeholder="estudiante@universidad.cl" required />
             </div>
             <div>
+  <label for="passwordUsuario">Contraseña</label>
+  <input
+    id="passwordUsuario"
+    type="password"
+    placeholder="Mínimo 8 caracteres"
+    minlength="8"
+    autocomplete="new-password"
+    required
+  />
+</div>
+            <div>
               <label for="uniUsuario">Universidad</label>
               <select id="uniUsuario" required>
                 <option value="">Selecciona universidad</option>
@@ -670,7 +681,9 @@
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn-azul" type="submit">Crear cuenta y código</button>
-            <button class="btn-outline" type="button" onclick="consultarMiCodigo()">Consultar por correo</button>
+        <button class="btn-outline" type="button" disabled title="Disponible próximamente">
+  Consultar mi cuenta (próximamente)
+</button>
             <button class="btn-outline" type="button" onclick="irVista('inicio')">Volver a explorar</button>
           </div>
 
@@ -716,58 +729,79 @@
     }
 
     document.getElementById("formRegistroUsuario").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const estado = document.getElementById("estadoUsuario");
-      const nombre = document.getElementById("nombreUsuario").value.trim();
-      const email = document.getElementById("emailUsuario").value.trim().toLowerCase();
-      const universidad = document.getElementById("uniUsuario").value;
-      const carrera = document.getElementById("carreraUsuario").value.trim();
-      const referidoPorInput = document.getElementById("codigoReferidoInput").value.trim().toUpperCase();
+  e.preventDefault();
 
-      estado.textContent = "Registrando estudiante...";
-      const nuevoCodigo = generarCodigoReferido(nombre);
+  const estado = document.getElementById("estadoUsuario");
+  const boton = e.target.querySelector('button[type="submit"]');
 
-      let codigoValidoReferente = null;
-      if (referidoPorInput) {
-        const { data: referente } = await db
-          .from("usuarios")
-          .select("id, codigo_referido, saldo_acumulado")
-          .eq("codigo_referido", referidoPorInput)
-          .maybeSingle();
+  const nombre = document.getElementById("nombreUsuario").value.trim();
+  const email = document.getElementById("emailUsuario").value.trim().toLowerCase();
+  const password = document.getElementById("passwordUsuario").value;
+  const universidad = document.getElementById("uniUsuario").value;
+  const carrera = document.getElementById("carreraUsuario").value.trim();
+  const codigoReferido = document.getElementById("codigoReferidoInput").value
+    .trim()
+    .toUpperCase();
 
-        if (referente) {
-          codigoValidoReferente = referente.codigo_referido;
-          await db
-            .from("usuarios")
-            .update({ saldo_acumulado: Number(referente.saldo_acumulado || 0) + 500 })
-            .eq("id", referente.id);
+  if (!nombre || !email || !universidad || !carrera) {
+    estado.textContent = "Completa todos los campos obligatorios.";
+    return;
+  }
+
+  if (password.length < 8) {
+    estado.textContent = "La contraseña debe tener al menos 8 caracteres.";
+    return;
+  }
+
+  boton.disabled = true;
+  estado.textContent = "Creando tu cuenta en RamoPlus...";
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: "https://ramoplus.vercel.app",
+        data: {
+          nombre: nombre,
+          universidad: universidad,
+          carrera: carrera,
+          codigo_referido_invitacion: codigoReferido || null
         }
       }
-
-      const { data: creado, error } = await db
-        .from("usuarios")
-        .insert([{
-          nombre,
-          email,
-          universidad,
-          carrera,
-          codigo_referido: nuevoCodigo,
-          referido_por: codigoValidoReferente,
-          saldo_acumulado: 0,
-          estado_suscripcion: "Gratis"
-        }])
-        .select()
-        .single();
-
-      if (error) {
-        estado.textContent = `No se pudo registrar: ${error.message}`;
-        return;
-      }
-
-      estado.textContent = "¡Cuenta creada con éxito!";
-      mostrarPerfil(creado);
-      e.target.reset();
     });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      estado.textContent = "No se pudo completar el registro. Inténtalo nuevamente.";
+      return;
+    }
+
+    document.getElementById("panelPerfil").style.display = "none";
+
+    if (!data.session) {
+      estado.textContent =
+        "¡Solicitud de registro recibida! Si corresponde, recibirás un correo para confirmar tu cuenta. Revisa también la carpeta de spam.";
+    } else {
+      estado.textContent =
+        "Cuenta registrada. Ya puedes continuar con la configuración de tu perfil.";
+    }
+
+    e.target.reset();
+
+  } catch (error) {
+    console.error("Error de registro:", error);
+
+    estado.textContent =
+      "No pudimos completar el registro: " + error.message;
+
+  } finally {
+    boton.disabled = false;
+  }
+});
 
     async function consultarMiCodigo() {
       const email = document.getElementById("emailUsuario").value.trim().toLowerCase();

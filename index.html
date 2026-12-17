@@ -42,18 +42,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      min-height: 68px;
+      min-height: 70px;
       flex-wrap: wrap;
     }
     .logo {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-weight: 800;
-      font-size: 20px;
-      color: var(--azul);
       cursor: pointer;
       text-decoration: none;
+    }
+    .logo img {
+      height: 38px;
+      width: auto;
+      display: block;
     }
     .nav-links {
       display: flex;
@@ -83,7 +85,7 @@
       gap: 10px;
     }
     .top-search {
-      width: 210px;
+      width: 200px;
       padding: 8px 12px;
       border: 1px solid var(--borde);
       border-radius: 8px;
@@ -114,18 +116,18 @@
 
     /* HERO */
     .hero {
-      padding: 42px 0 28px;
+      padding: 40px 0 28px;
       background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.05fr 1.15fr 0.85fr;
+      grid-template-columns: 1fr 1.15fr 0.95fr;
       gap: 24px;
       align-items: center;
     }
     .hero h1 {
       margin: 0 0 12px;
-      font-size: 40px;
+      font-size: 38px;
       line-height: 1.12;
       letter-spacing: -0.8px;
     }
@@ -177,22 +179,17 @@
       color: var(--azul);
     }
     .hero-visual {
-      background: var(--azul-suave);
-      border: 1px solid #dbeafe;
-      border-radius: 16px;
-      padding: 18px;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      justify-content: center;
+      align-items: center;
     }
-    .mini-doc {
-      background: #fff;
-      border: 1px solid var(--borde);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12px;
+    .hero-visual img {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      border-radius: 14px;
+      display: block;
     }
-    .mini-doc strong { display: block; font-size: 13px; margin-bottom: 3px; }
     .stars { color: #f59e0b; font-weight: 700; }
 
     /* METRICAS */
@@ -388,7 +385,9 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="logo" onclick="irVista('inicio', this)">Ramoplus</a>
+      <a class="logo" onclick="irVista('inicio', this)">
+        <img src="logo-ramoplus.svg" alt="Logo Ramoplus" />
+      </a>
 
       <nav class="nav-links">
         <button class="activa" data-vista="inicio" onclick="irVista('inicio', this)">Explorar Apuntes</button>
@@ -445,14 +444,7 @@
         </div>
 
         <div class="hero-visual">
-          <div class="mini-doc">
-            <strong>Resumen de Cátedra · PDF</strong>
-            <span class="stars">★★★★★ 4.9</span> · Material revisado por estudiantes
-          </div>
-          <div class="mini-doc">
-            <strong>Plan Estudiante · $3.990 CLP/mes</strong>
-            <span style="color:var(--gris);">Comparte tu código y acumula saldo</span>
-          </div>
+          <img src="hero-apuntes.jpg" alt="Ilustración de apuntes y estudio en Ramoplus" />
         </div>
       </div>
     </section>

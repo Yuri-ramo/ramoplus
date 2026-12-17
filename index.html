@@ -3,118 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ramoplus — Apuntes Universitarios en Chile</title>
+  <title>Ramoplus — Tus apuntes universitarios, en un solo lugar</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --azul: #1d4ed8;
-      --azul-oscuro: #1e3a8a;
-      --azul-claro: #eff6ff;
-      --fondo: #f8fafc;
+      --azul: #2563eb;
+      --azul-hover: #1d4ed8;
+      --azul-suave: #eff6ff;
+      --fondo: #ffffff;
+      --fondo-suave: #f8fafc;
       --texto: #0f172a;
       --gris: #64748b;
       --borde: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: "Segoe UI", Arial, sans-serif;
       margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
       background: var(--fondo);
       color: var(--texto);
     }
-    header {
-      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
-      color: #fff;
-      padding: 28px 16px 20px;
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-    .hero-top {
+
+    /* HEADER */
+    .topbar {
+      border-bottom: 1px solid var(--borde);
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 68px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--azul);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: #334155;
+      flex-wrap: wrap;
+    }
+    .nav-links button {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .nav-links button:hover,
+    .nav-links button.activa {
+      color: var(--azul);
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-search {
+      width: 210px;
+      padding: 8px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--fondo-suave);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-azul {
+      background: var(--azul);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-azul:hover { background: var(--azul-hover); }
+
+    /* HERO */
+    .hero {
+      padding: 42px 0 28px;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 40px;
+      line-height: 1.12;
+      letter-spacing: -0.8px;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--gris);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .search-box {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+    }
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .search-grid input,
+    .search-grid select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .chip {
+      background: var(--fondo-suave);
+      border: 1px solid var(--borde);
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--azul);
+      color: var(--azul);
+    }
+    .hero-visual {
+      background: var(--azul-suave);
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-doc {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .mini-doc strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .stars { color: #f59e0b; font-weight: 700; }
+
+    /* METRICAS */
+    .stats-bar {
+      border-top: 1px solid var(--borde);
+      border-bottom: 1px solid var(--borde);
+      background: #fff;
+      padding: 16px 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .stats-grid strong { font-size: 15px; color: var(--texto); }
+    .stats-grid span { color: var(--gris); }
+
+    /* SECCIONES */
+    .seccion-bloque { padding: 34px 0; }
+    .seccion-titulo {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .areas-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .area-btn {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      text-align: center;
+    }
+    .area-btn:hover {
+      border-color: var(--azul);
+      background: var(--azul-suave);
+      color: var(--azul);
+    }
+
+    /* CARDS APUNTES */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .apunte-card {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .thumb {
+      height: 110px;
+      background: linear-gradient(135deg, #eff6ff, #f1f5f9);
+      border-bottom: 1px solid var(--borde);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .thumb-tag {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #dbeafe;
+      color: var(--azul);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .card-body { padding: 14px; }
+    .card-body h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+    .card-meta { font-size: 12px; color: var(--gris); line-height: 1.5; margin-bottom: 10px; }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+    .precio-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--azul);
+      background: var(--azul-suave);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .btn-ver {
+      text-decoration: none;
+      background: var(--azul);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    /* COMO FUNCIONA Y BANNER */
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .how-item h4 { margin: 0 0 6px; font-size: 15px; }
+    .how-item p { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.5; }
+    .cta-banner {
+      margin-top: 28px;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: #fff;
+      border-radius: 14px;
+      padding: 22px 26px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
     }
-    .brand h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
-    .brand p { margin: 4px 0 0; color: #dbeafe; font-size: 14px; }
-    .pill-plan {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.3);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-top: 22px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 10px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 14px;
-      transition: 0.2s;
-    }
-    .tab-btn.activa {
+    .cta-banner h3 { margin: 0; font-size: 20px; }
+    .btn-blanco {
       background: #fff;
-      color: var(--azul-oscuro);
-      border-color: #fff;
+      color: var(--texto);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
-    main { padding: 26px 0 48px; }
-    .seccion { display: none; }
-    .seccion.activa { display: block; }
-    .card, .panel {
+
+    /* VISTAS SECUNDARIAS */
+    .vista { display: none; padding: 32px 0 48px; }
+    .vista.activa { display: block; }
+    .form-panel {
       background: #fff;
       border: 1px solid var(--borde);
       border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-    .buscador-bar {
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .grid-apuntes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 18px;
-    }
-    .apunte-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .tag {
-      display: inline-block;
-      background: var(--azul-claro);
-      color: var(--azul);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .apunte-titulo { margin: 8px 0 4px; font-size: 18px; }
-    .meta { margin: 0; font-size: 13px; color: var(--gris); line-height: 1.5; }
-    .btn-link {
-      display: inline-block;
-      text-align: center;
-      text-decoration: none;
-      background: var(--azul);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
+      padding: 24px;
+      max-width: 820px;
+      margin: 0 auto;
     }
     .form-grid {
       display: grid;
@@ -129,104 +359,159 @@
       color: #334155;
       margin-bottom: 6px;
     }
-    input, select {
+    .form-panel input,
+    .form-panel select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
       font-size: 14px;
-      background: #fff;
     }
-    .btn-primario {
-      background: var(--azul);
-      color: #fff;
-      border: none;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-secundario {
-      background: #f1f5f9;
-      color: var(--texto);
-      border: 1px solid #cbd5e1;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
-    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--azul-oscuro); }
-    .perfil-card {
+    .msg { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--azul-hover); }
+    .perfil-box {
       margin-top: 16px;
       background: #f0fdf4;
       border: 1px solid #86efac;
-      padding: 16px;
-      border-radius: 12px;
+      border-radius: 10px;
+      padding: 14px;
       line-height: 1.6;
     }
-    .banner-suscripcion {
-      margin-top: 28px;
-      background: var(--azul-claro);
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    @media (max-width: 700px) {
-      .buscador-bar { grid-template-columns: 1fr; }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .areas-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="hero-top">
-        <div class="brand">
-          <h1>Ramoplus</h1>
-          <p>Apuntes universitarios por cátedra, carrera y universidad en Chile</p>
-        </div>
-        <div class="pill-plan">Plan Estudiante · $3.990 CLP / mes</div>
-      </div>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" onclick="irVista('inicio', this)">Ramoplus</a>
 
-      <nav class="tabs" aria-label="Secciones principales">
-        <button class="tab-btn activa" data-tab="explorar" onclick="cambiarTab('explorar', this)">Explorar apuntes</button>
-        <button class="tab-btn" data-tab="subir" onclick="cambiarTab('subir', this)">Subir apunte</button>
-        <button class="tab-btn" data-tab="cuenta" onclick="cambiarTab('cuenta', this)">Cuenta y referidos</button>
+      <nav class="nav-links">
+        <button class="activa" data-vista="inicio" onclick="irVista('inicio', this)">Explorar Apuntes</button>
+        <button data-vista="subir" onclick="irVista('subir', this)">Subir Apuntes</button>
+        <button onclick="irVista('inicio'); document.getElementById('seccionAreas').scrollIntoView({behavior:'smooth'})">Universidades</button>
+        <button onclick="irVista('inicio'); document.getElementById('seccionComoFunciona').scrollIntoView({behavior:'smooth'})">Cómo funciona</button>
+        <button onclick="alert('Plan Estudiante Ramoplus: $3.990 CLP / mes con acceso a apuntes, resúmenes y herramientas de estudio.')">Premium</button>
       </nav>
+
+      <div class="top-actions">
+        <input id="buscadorHeader" class="top-search" type="text" placeholder="Buscar apuntes, ramos..." onkeyup="if(event.key==='Enter') { document.getElementById('buscarCarrera').value=this.value; cargarApuntes(); irVista('inicio'); }" />
+        <button class="btn-outline" onclick="irVista('cuenta')">Iniciar sesión</button>
+        <button class="btn-azul" onclick="irVista('subir')">Subir Apuntes</button>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <!-- PESTAÑA 1: EXPLORAR APUNTES -->
-    <section id="tab-explorar" class="seccion activa">
-      <div class="panel buscador-bar">
-        <input id="buscarTexto" type="text" placeholder="Buscar por ramo, profesor o título..." onkeyup="if(event.key==='Enter') cargarApuntes()" />
-        <select id="filtroUni" onchange="cargarApuntes()">
-          <option value="">Todas las universidades</option>
-          <option value="UNAB">UNAB</option>
-          <option value="UChile">UChile</option>
-          <option value="PUC">PUC</option>
-          <option value="USACH">USACH</option>
-          <option value="UDP">UDP</option>
-        </select>
-        <button class="btn-primario" onclick="cargarApuntes()">Buscar</button>
-      </div>
+  <!-- VISTA PRINCIPAL -->
+  <div id="vista-inicio" class="vista activa">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Tus apuntes universitarios, en un solo lugar.</h1>
+          <p>Encuentra resúmenes, guías y material de cátedra de tu carrera y universidad. Comparte tus apuntes y suma beneficios con tu código de referidos.</p>
+        </div>
 
-      <div id="listaApuntes" class="grid-apuntes">Cargando apuntes...</div>
+        <div class="search-box">
+          <div class="search-grid">
+            <input id="buscarCarrera" type="text" placeholder="Carrera, ramo o título..." onkeyup="if(event.key==='Enter') cargarApuntes()" />
+            <select id="filtroUni" onchange="cargarApuntes()">
+              <option value="">Universidad</option>
+              <option value="UNAB">UNAB</option>
+              <option value="UChile">Universidad de Chile</option>
+              <option value="PUC">Pontificia U. Católica</option>
+              <option value="USACH">USACH</option>
+              <option value="UDP">UDP</option>
+            </select>
+            <select id="filtroTipo" onchange="cargarApuntes()">
+              <option value="">Tipo de material</option>
+              <option value="Resumen">Resumen</option>
+              <option value="Guía">Guía / Práctica</option>
+              <option value="Cátedra">Apunte de cátedra</option>
+            </select>
+            <button class="btn-azul" onclick="cargarApuntes()">Buscar Apuntes</button>
+          </div>
+
+          <div class="chips">
+            <span class="chip" onclick="buscarRapido('Derecho')">Derecho</span>
+            <span class="chip" onclick="buscarRapido('Cálculo')">Cálculo</span>
+            <span class="chip" onclick="buscarRapido('Medicina')">Medicina</span>
+            <span class="chip" onclick="buscarRapido('Ingeniería')">Ingeniería</span>
+            <span class="chip" onclick="buscarRapido('Psicología')">Psicología</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="mini-doc">
+            <strong>Resumen de Cátedra · PDF</strong>
+            <span class="stars">★★★★★ 4.9</span> · Material revisado por estudiantes
+          </div>
+          <div class="mini-doc">
+            <strong>Plan Estudiante · $3.990 CLP/mes</strong>
+            <span style="color:var(--gris);">Comparte tu código y acumula saldo</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- PESTAÑA 2: SUBIR APUNTE -->
-    <section id="tab-subir" class="seccion">
-      <div class="panel">
-        <h2 style="margin:0 0 6px; font-size:20px;">Publicar un nuevo apunte en PDF</h2>
-        <p class="meta" style="margin-bottom:18px;">Comparte resúmenes, guías o material de cátedra con estudiantes de tu carrera.</p>
+    <div class="stats-bar">
+      <div class="wrap stats-grid">
+        <div><strong>+150K</strong> <span>Apuntes Subidos</span></div>
+        <div><strong>+200</strong> <span>Universidades</span></div>
+        <div><strong>4.9/5</strong> <span>Calificación Promedio</span></div>
+        <div><strong>+80K</strong> <span>Estudiantes Activos</span></div>
+      </div>
+    </div>
+
+    <section id="seccionAreas" class="wrap seccion-bloque">
+      <h2 class="seccion-titulo">Explora por áreas de estudio</h2>
+      <div class="areas-grid">
+        <button class="area-btn" onclick="buscarRapido('Derecho')">Derecho y Leyes</button>
+        <button class="area-btn" onclick="buscarRapido('Ingeniería')">Ingeniería y Ciencias</button>
+        <button class="area-btn" onclick="buscarRapido('Salud')">Medicina y Salud</button>
+        <button class="area-btn" onclick="buscarRapido('Economía')">Negocios y Economía</button>
+        <button class="area-btn" onclick="buscarRapido('Psicología')">Ciencias Sociales</button>
+      </div>
+    </section>
+
+    <section class="wrap seccion-bloque" style="padding-top:8px;">
+      <h2 class="seccion-titulo">Apuntes populares y recomendados</h2>
+      <div id="listaApuntes" class="cards-grid">Cargando apuntes...</div>
+    </section>
+
+    <section id="seccionComoFunciona" class="wrap seccion-bloque">
+      <h2 class="seccion-titulo">¿Cómo funciona Ramoplus?</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <h4>1. Busca tu ramo</h4>
+          <p>Filtra por universidad, carrera, ramo o docente para encontrar el material exacto que necesitas.</p>
+        </div>
+        <div class="how-item">
+          <h4>2. Estudia con claridad</h4>
+          <p>Revisa los resúmenes y PDFs disponibles con la suscripción mensual de $3.990 CLP.</p>
+        </div>
+        <div class="how-item">
+          <h4>3. Sube y comparte</h4>
+          <p>Publica tus propios apuntes en PDF y usa tu código de referido para sumar beneficios.</p>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <h3>¿Tienes buenos apuntes? Empieza a compartir y crecer hoy.</h3>
+        <button class="btn-blanco" onclick="irVista('subir')">Subir mis apuntes</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VISTA SUBIR APUNTE -->
+  <div id="vista-subir" class="vista">
+    <div class="wrap">
+      <div class="form-panel">
+        <h2 style="margin:0 0 6px;">Publicar un nuevo apunte en PDF</h2>
+        <p style="margin:0 0 18px; color:var(--gris); font-size:14px;">Sube el archivo PDF a Supabase Storage y regístralo en el catálogo de Ramoplus.</p>
 
         <form id="formSubirApunte">
           <div class="form-grid">
@@ -262,17 +547,22 @@
               <input id="archivoPdf" type="file" accept="application/pdf" required />
             </div>
           </div>
-          <button class="btn-primario" type="submit">Publicar apunte</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-azul" type="submit">Publicar apunte</button>
+            <button class="btn-outline" type="button" onclick="irVista('inicio')">Volver a explorar</button>
+          </div>
           <div id="estadoSubida" class="msg"></div>
         </form>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- PESTAÑA 3: CUENTA Y REFERIDOS -->
-    <section id="tab-cuenta" class="seccion">
-      <div class="panel">
-        <h2 style="margin:0 0 6px; font-size:20px;">Registro y código de referidos</h2>
-        <p class="meta" style="margin-bottom:18px;">Crea tu cuenta estudiantil, obtén tu código único o revisa tu saldo acumulado.</p>
+  <!-- VISTA CUENTA Y REFERIDOS -->
+  <div id="vista-cuenta" class="vista">
+    <div class="wrap">
+      <div class="form-panel">
+        <h2 style="margin:0 0 6px;">Cuenta estudiantil y código de referidos</h2>
+        <p style="margin:0 0 18px; color:var(--gris); font-size:14px;">Registra tu cuenta para obtener tu código único o consulta tu saldo por correo.</p>
 
         <form id="formRegistroUsuario">
           <div class="form-grid">
@@ -305,37 +595,34 @@
             </div>
           </div>
 
-          <div class="acciones">
-            <button class="btn-primario" type="submit">Crear cuenta y código</button>
-            <button class="btn-secundario" type="button" onclick="consultarMiCodigo()">Consultar por mi correo</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-azul" type="submit">Crear cuenta y código</button>
+            <button class="btn-outline" type="button" onclick="consultarMiCodigo()">Consultar por correo</button>
+            <button class="btn-outline" type="button" onclick="irVista('inicio')">Volver a explorar</button>
           </div>
 
           <div id="estadoUsuario" class="msg"></div>
-          <div id="panelPerfil" class="perfil-card" style="display:none;"></div>
+          <div id="panelPerfil" class="perfil-box" style="display:none;"></div>
         </form>
       </div>
-    </section>
-
-    <!-- BANNER PLAN -->
-    <div class="banner-suscripcion">
-      <div>
-        <strong>Plan Estudiante Ramoplus — $3.990 CLP / mes</strong>
-        <p class="meta" style="margin:4px 0 0;">Acceso completo a apuntes, flashcards y simulacros de estudio.</p>
-      </div>
-      <button class="btn-primario" onclick="alert('Aquí conectaremos tu enlace de pago de $3.990 CLP.')">Activar suscripción</button>
     </div>
-  </main>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://vglsknxmlmfomfydaatk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_xiZIV9izEn2TQrYXG9Y3vg_1xTQphOZ";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    function cambiarTab(nombreTab, boton) {
-      document.querySelectorAll(".seccion").forEach((s) => s.classList.remove("activa"));
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("activa"));
-      document.getElementById(`tab-${nombreTab}`).classList.add("activa");
-      if (boton) boton.classList.add("activa");
+    function irVista(nombreVista) {
+      document.querySelectorAll(".vista").forEach((v) => v.classList.remove("activa"));
+      document.getElementById(`vista-${nombreVista}`).classList.add("activa");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buscarRapido(termino) {
+      document.getElementById("buscarCarrera").value = termino;
+      cargarApuntes();
+      document.getElementById("listaApuntes").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function generarCodigoReferido(nombre) {
@@ -477,12 +764,13 @@
       estado.textContent = "¡Apunte publicado correctamente!";
       e.target.reset();
       cargarApuntes();
-      cambiarTab("explorar", document.querySelector('.tab-btn[data-tab="explorar"]'));
+      irVista("inicio");
     });
 
     async function cargarApuntes() {
-      const texto = document.getElementById("buscarTexto").value.trim().toLowerCase();
+      const texto = document.getElementById("buscarCarrera").value.trim().toLowerCase();
       const uni = document.getElementById("filtroUni").value;
+      const tipo = document.getElementById("filtroTipo").value.toLowerCase();
       const cont = document.getElementById("listaApuntes");
       cont.innerHTML = "<p>Cargando apuntes...</p>";
 
@@ -495,12 +783,22 @@
         return;
       }
 
-      const filtrados = (data || []).filter((a) =>
-        !texto ||
-        (a.titulo || "").toLowerCase().includes(texto) ||
-        (a.ramo || "").toLowerCase().includes(texto) ||
-        (a.profesor || "").toLowerCase().includes(texto)
-      );
+      const filtrados = (data || []).filter((a) => {
+        const coincideTexto =
+          !texto ||
+          (a.titulo || "").toLowerCase().includes(texto) ||
+          (a.carrera || "").toLowerCase().includes(texto) ||
+          (a.ramo || "").toLowerCase().includes(texto) ||
+          (a.profesor || "").toLowerCase().includes(texto);
+
+        const coincideTipo =
+          !tipo ||
+          (a.titulo || "").toLowerCase().includes(tipo) ||
+          (a.ramo || "").toLowerCase().includes(tipo) ||
+          (a.area || "").toLowerCase().includes(tipo);
+
+        return coincideTexto && coincideTipo;
+      });
 
       if (!filtrados.length) {
         cont.innerHTML = "<p>Aún no hay apuntes publicados con ese filtro.</p>";
@@ -508,16 +806,25 @@
       }
 
       cont.innerHTML = filtrados.map((a) => `
-        <article class="card apunte-card">
+        <article class="apunte-card">
           <div>
-            <span class="tag">${a.universidad || "Universidad"} · ${a.ramo || "Ramo"}</span>
-            <h3 class="apunte-titulo">${a.titulo || "Apunte sin título"}</h3>
-            <p class="meta">
-              <strong>Carrera:</strong> ${a.carrera || "-"}<br/>
-              <strong>Profesor/a:</strong> ${a.profesor || "No indicado"}
-            </p>
+            <div class="thumb">
+              <span class="thumb-tag">${a.universidad || "Universidad"}</span>
+              <strong style="font-size:13px; color:#1e3a8a;">${a.ramo || "Ramo"}</strong>
+            </div>
+            <div class="card-body">
+              <h3>${a.titulo || "Apunte sin título"}</h3>
+              <div class="card-meta">
+                Carrera: ${a.carrera || "-"}<br/>
+                Docente: ${a.profesor || "No indicado"}
+              </div>
+              <div class="stars">★★★★★ 4.9</div>
+            </div>
           </div>
-          <a class="btn-link" href="${a.archivo_url}" target="_blank" rel="noopener noreferrer">Ver / descargar PDF</a>
+          <div class="card-footer">
+            <span class="precio-badge">$3.990 / mes</span>
+            <a class="btn-ver" href="${a.archivo_url}" target="_blank" rel="noopener noreferrer">Ver PDF</a>
+          </div>
         </article>
       `).join("");
     }
